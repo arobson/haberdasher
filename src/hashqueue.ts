@@ -55,22 +55,22 @@ function defer<T>(): Deferred<T> {
 }
 
 async function looper(queue: Queue): Promise<void> {
-	try {
-		const item = await queue.pop();
-		if (!item) {
-			return;
-		}
+	const item = await queue.pop();
+	if (!item) {
+		return;
+	}
 
+	try {
 		const result = await item.task();
 		item.deferred.resolve(result);
+	} catch (err) {
+		// Settle the caller with the task's error; without this a rejecting
+		// task left its caller's promise pending forever.
+		item.deferred.reject(err);
+	}
 
-		if (!queue.stopped) {
-			void looper(queue);
-		}
-	} catch {
-		if (!queue.stopped) {
-			void looper(queue);
-		}
+	if (!queue.stopped) {
+		void looper(queue);
 	}
 }
 

@@ -133,3 +133,37 @@ describe('Hash queue', () => {
 		});
 	});
 });
+
+describe('Hash queue task failures', () => {
+	let hq: HashQueue;
+
+	beforeEach(() => {
+		hq = queue.create();
+	});
+
+	afterEach(() => {
+		hq.stop();
+	});
+
+	it('should reject the caller with the error of a task that rejects', async () => {
+		const failure = new Error('task failed');
+		await expect(hq.add(1, () => Promise.reject(failure))).rejects.toBe(failure);
+	});
+
+	it('should reject the caller with the error of a task that throws', async () => {
+		const failure = new Error('task threw');
+		await expect(hq.add(1, () => {
+			throw failure;
+		})).rejects.toBe(failure);
+	});
+
+	it('should keep running tasks on the same queue after one rejects', async () => {
+		const results = await Promise.allSettled([
+			hq.add(1, () => Promise.resolve(1)),
+			hq.add(1, () => Promise.reject(new Error('middle'))),
+			hq.add(1, () => Promise.resolve(3))
+		]);
+		expect(results.map(r => r.status)).toEqual(['fulfilled', 'rejected', 'fulfilled']);
+		expect(await hq.add(1, () => 4)).toBe(4);
+	});
+});

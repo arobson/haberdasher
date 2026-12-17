@@ -1,6 +1,6 @@
 {
 	"name": "haberdasher",
-	"version": "2.0.0",
+	"version": "2.0.1",
 	"description": "A consistent-hash ring based on farmhash and redblack.js",
 	"type": "module",
 	"main": "./dist/index.js",

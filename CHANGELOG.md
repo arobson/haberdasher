@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+### Fixed
+
+- **Hash queue**: a task that rejects or throws now rejects the promise `add()` returned with the task's error. Before, the queue moved on to its next task but never settled the caller's promise, so the caller waited forever with no error.
+
 ## 2.0.0
 
 ### BREAKING CHANGES
